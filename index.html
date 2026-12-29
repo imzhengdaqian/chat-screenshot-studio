@@ -420,6 +420,19 @@ progress{width:115px;vertical-align:middle;accent-color:var(--green)}
   .chatTools .link .ic{display:none}
   .chatTools{gap:1px}
 }
+.nameBox{min-width:0}
+.nameBox label.sync,.config .batchExtras label.sync{display:flex;align-items:center;gap:5px;color:var(--green);font-weight:400;font-size:12px;cursor:pointer;margin:0}
+.nameBox .field{padding-right:4px;gap:2px}
+#newName{color:var(--green);flex-shrink:0;width:32px;height:32px}
+#newName .ic{width:17px;height:17px}
+.batchExtras{margin-top:12px;gap:6px;flex-wrap:wrap}
+.config .batchExtras label.sync{font-size:13px}
+.batchExtras #mixBatchTimes{margin:0}
+@media(max-width:390px){
+  .nameBox label{font-size:12px}
+  .nameBox label.sync{font-size:11px;gap:3px}
+  #newName{width:28px}
+}
 </style>
 </head>
 <body>
@@ -460,7 +473,10 @@ progress{width:115px;vertical-align:middle;accent-color:var(--green)}
         </button>
       </div>
       <div class="fields">
-        <label><span>对方昵称</span><span class="field"><input aria-label="对方昵称" id="contact" type="text" maxlength="36" value="小林" placeholder="小林" autocomplete="off" spellcheck="false"></span></label>
+        <div class="nameBox">
+          <div class="spread"><label for="contact">对方昵称</label><label class="sync" title="随机生成对话时一并换名，手动输入可固定昵称"><input type="checkbox" id="autoName" checked>随机</label></div>
+          <span class="field"><input aria-label="对方昵称" id="contact" type="text" maxlength="36" placeholder="微信好友" autocomplete="off" spellcheck="false"><button class="icon" type="button" id="newName" title="随机换个昵称" aria-label="随机换个昵称"><svg class="ic" aria-hidden="true"><use href="#i-Dices"/></svg></button></span>
+        </div>
         <div class="phoneClock"><div class="spread"><label for="clock">状态栏时间</label><label class="sync"><input type="checkbox" id="syncClock" checked>同步</label></div><span class="field"><svg class="ic" aria-hidden="true"><use href="#i-Clock3"/></svg><input id="clock" aria-label="状态栏时间" type="time" step="60" readonly value="12:29"></span></div>
         <label><span>最后聊天时间</span><span class="field date"><svg class="ic" aria-hidden="true"><use href="#i-CalendarDays"/></svg><input id="when" type="datetime-local" step="60" min="1900-01-01T00:00" max="9999-12-31T23:59" aria-label="聊天时间"></span></label>
         <label><span>转账金额</span><span class="field money"><span>¥</span><input id="amount" type="text" maxlength="16" inputmode="decimal" autocomplete="off" aria-label="转账金额"><span class="unit">元</span></span></label>
@@ -580,7 +596,7 @@ progress{width:115px;vertical-align:middle;accent-color:var(--green)}
         <textarea id="csv" rows="7" spellcheck="false" aria-label="粘贴批量表格" placeholder="时间,金额,对话&#10;2026-05-01 12:30,68.00,我:饭钱|对方:收到&#10;2026-05-01 12:45,88.50,"></textarea>
         <p class="hint">从 Excel 粘贴三列，或导入 CSV、TSV、TXT 文件。每行一组，最多 200 组。时间和金额必填。</p>
         <details><summary>对话怎么填？</summary>
-          <p class="hint">每句前写“我:”或“对方:”，用竖线 | 分隔。可写“我:转账”和“对方:转账”指定卡片位置，省略时自动补齐。如果不需要转账，可在最前面写“纯文本|”。</p>
+          <p class="hint">每句前写“我:”或“对方:”，用竖线 | 分隔。用“我:转账”和“对方:收款”指定卡片位置，“对方:转账”也可以。省略时自动补齐。若不需要转账，在最前面写“纯文本|”。</p>
           <button id="appendRow" class="link"><svg class="ic" aria-hidden="true"><use href="#i-ListPlus"/></svg>把当前对话加到表格末尾</button>
         </details>
       </div>
@@ -589,7 +605,10 @@ progress{width:115px;vertical-align:middle;accent-color:var(--green)}
         <label>随机对话长度<select id="batchLength" class="field"><option value="short">5–6 条</option><option value="normal" selected>8–9 条</option><option value="long">14–16 条</option></select></label>
         <label>时间位置<select id="batchTiming" class="field"><option value="spread" selected>随机穿插</option><option value="single">随机一处</option><option value="top">仅在顶部</option></select></label>
       </div>
-      <button class="link" id="mixBatchTimes" title="保留金额和消息，只重排时间"><svg class="ic" aria-hidden="true"><use href="#i-RefreshCw"/></svg>仅重排时间</button>
+      <div class="spread batchExtras">
+        <label class="sync" title="同组多屏保持相同昵称。取消后统一沿用编辑区的昵称"><input type="checkbox" id="batchNames" checked>每组随机昵称</label>
+        <button class="link" id="mixBatchTimes" title="保留昵称、金额和消息，只重排时间"><svg class="ic" aria-hidden="true"><use href="#i-RefreshCw"/></svg>仅重排时间</button>
+      </div>
       <p id="batchHint" class="hint"></p><div class="err" role="alert" id="batchErr" hidden></div>
     </section>
     <section class="sample">
@@ -612,7 +631,8 @@ progress{width:115px;vertical-align:middle;accent-color:var(--green)}
   <div class="dhead"><h2>使用说明</h2><button class="icon close" aria-label="关闭"><svg class="ic" aria-hidden="true"><use href="#i-X"/></svg></button></div>
   <div class="dbody guide">
     <h3>编辑一张截图</h3>
-    <p>点击头像可以上传或选择图片。修改聊天时间和金额后，两张转账卡片会同步更新。右侧转账显示“已被接收”，左侧显示“已收款”。对方昵称显示在顶部，状态栏时间默认跟随聊天时间。取消“同步”即可单独设置。</p>
+    <p>点击头像可以上传或选择图片。修改聊天时间和金额后，两张转账卡片会同步更新。右侧转账显示“已被接收”，左侧显示“已收款”。状态栏时间默认跟随聊天时间。取消“同步”即可单独设置。</p>
+    <p>顶部昵称默认随机生成，点击骰子可以单独换名。手动输入昵称会关闭随机换名。批量生成时勾选“每组随机昵称”，每组会分配一个不同的昵称，同组多屏保持一致。取消勾选后，全部使用编辑区的昵称。</p>
     <p>在消息框里改文字，点击“我”或“对方”切换发言人。拖动左边的六个点调整顺序，也可以选中六个点后用上下方向键移动。删除任一转账时会同时移除另一张。</p>
     <h3>调整对话长度和时间</h3>
     <p>选择随机长度后点击“随机生成”。条数包含两张转账卡片。点击“换时间位置”仅改变时间分隔的位置和间隔，手写消息会保留。</p>
@@ -892,6 +912,8 @@ SOFTWARE.
     const plain = parts[0] === '纯文本' || parts[0] === '@纯文本';
     if (plain) parts.shift();
     if (!parts.length) throw new Error('对话为空，请填写消息或留空整个对话栏');
+    // Keep the literal text “收款” in older conversations that already have a receiving card.
+    const receiptAlias = !plain && !parts.some(entry => /^对方\s*[:：]\s*转账$/.test(entry));
     const messages = parts.map((entry, i) => {
       const match = /^(我|对方)\s*[:：]([\s\S]+)$/.exec(entry);
       if (!match || !match[2].trim()) {
@@ -899,8 +921,8 @@ SOFTWARE.
       }
       const side = match[1] === '我' ? 'me' : 'other';
       const body = match[2].trim();
-      if (body === '转账') return transfer(side);
-      const decoded = body === '\\转账' ? '转账' : body.replace(/\\([\\|｜nrts])/g,
+      if (body === '转账' || (receiptAlias && side === 'other' && body === '收款')) return transfer(side);
+      const decoded = body === '\\转账' || body === '\\收款' ? body.slice(1) : body.replace(/\\([\\|｜nrts])/g,
         (_, c) => ({ n: '\n', r: '\r', t: '\t', s: ' ' })[c] || c);
       if (!decoded.trim()) throw new Error('第 ' + (i + 1) + ' 条消息不能为空');
       if (Array.from(decoded).length > 300) throw new Error('第 ' + (i + 1) + ' 条消息超过 300 字');
@@ -987,7 +1009,7 @@ SOFTWARE.
   function serializeMessage(m) {
     const side = m.side === 'me' ? '我:' : '对方:';
     if (m.type === 'transfer') return side + '转账';
-    if (m.text === '转账') return side + '\\转账';
+    if (m.text === '转账' || m.text === '收款') return side + '\\' + m.text;
     return side + m.text.replace(/[\\|｜\n\r\t]/g, c =>
       '\\' + (({ '\n': 'n', '\r': 'r', '\t': 't' })[c] || c))
       .replace(/^ +| +$/g, spaces => '\\s'.repeat(spaces.length));
@@ -1283,7 +1305,7 @@ const Paper=(()=>{
     rect(c,1.95,-4.15,18.2,8.3,1.95,'#080808');
     c.restore();
     c.save();c.translate(16.5,nav);stroke(c,'M7 -8.4 L-1 0 L7 8.4','#171717',2.15);c.restore();
-    let name=(opts.contact||'小林').trim()||'小林';
+    let name=(record.contact||opts.contact||'').trim()||'微信好友';
     const titleFont=font(17,600,opts.custom);
     aux.font=titleFont;
     const cap=w-135;
@@ -1297,22 +1319,20 @@ const Paper=(()=>{
     c.fillStyle='#d5d5d5';c.fillRect(0,top+43.6,w,.4);
   }
   function inputBar(c,device){
-    const {w,h}=device,b=h-bar,cy=b+27.5,ink='#151515';
-    c.fillStyle='#f7f7f7';c.fillRect(0,b,w,bar);
-    c.fillStyle='#d5d5d5';c.fillRect(0,b,w,.5);
-    rect(c,48,b+8,w-138,39,5.6,'#fff');
-    c.save();c.translate(25,cy);circle(c,0,0,13,ink,1.65);
-    stroke(c,'M-4.6 -1.9 Q-3 0 -4.6 1.9 M-1.25 -4.5 Q2.5 0 -1.25 4.5 M2 -7.05 Q8.25 0 2 7.05',ink,1.65);
-    c.restore();
-    c.save();c.translate(w-108,cy);
-    rounded(c,-3.25,-8.7,6.5,12.1,3.25);c.lineWidth=1.4;c.strokeStyle='#b1b1b1';c.stroke();
-    stroke(c,'M-6.25 -.95 V.25 A6.25 6.25 0 0 0 6.25 .25 V-.95 M0 6.5 V9.35','#b1b1b1',1.4);
+    const {w,h}=device,b=h-bar,cy=b+29,ink='#191919';
+    c.fillStyle='#efeff1';c.fillRect(0,b,w,bar);
+    c.fillStyle='#d5d5d5';c.fillRect(0,b,w,.4);
+    rect(c,50,cy-21,w-141,42,4.5,'#fff');
+    c.save();c.translate(25.5,cy);circle(c,0,0,13.25,ink,1.65);
+    c.fillStyle=ink;
+    c.fill(new Path2D('M-5.7 -.5 L-3.3 -2.4 Q-2.2 -3 -2.2 -1.65 V1.65 Q-2.2 3 -3.3 2.4 L-5.7 .5 Q-6.2 0 -5.7 -.5 Z'));
+    stroke(c,'M-.8 -4.3 Q2.5 0 -.8 4.3 M2.1 -6.9 Q7.7 0 2.1 6.9',ink,1.6);
     c.restore();
     c.save();c.translate(w-66,cy);
-    circle(c,0,0,13,ink,1.65);circle(c,-4.5,-3.6,1.45,ink);circle(c,4.5,-3.6,1.45,ink);
-    stroke(c,'M-6.75 2.3 C-4.4 9.1 4.4 9.1 6.75 2.3',ink,1.65);c.restore();
-    c.save();c.translate(w-25,cy);circle(c,0,0,13,ink,1.65);
-    stroke(c,'M-7 0 H7 M0 -7 V7',ink,1.6);c.restore();
+    circle(c,0,0,13.25,ink,1.65);circle(c,-4.65,-4.35,1.75,ink);circle(c,4.65,-4.35,1.75,ink);
+    stroke(c,'M-7.4 1.45 H7.4 C7 5.4 4 8.1 0 8.1 C-4 8.1 -7 5.4 -7.4 1.45 Z',ink,1.6);c.restore();
+    c.save();c.translate(w-24,cy);circle(c,0,0,13.25,ink,1.65);
+    stroke(c,'M-6.6 0 H6.6 M0 -6.6 V6.6',ink,1.55);c.restore();
     rect(c,w/2-69.5,h-13,139,5,2.5,'#080808');
   }
   function render(canvas,record,avatars,opts,pageIndex=0,pages=layout(record,opts)){
@@ -1479,6 +1499,36 @@ function symbol(name){
   return '<svg class="ic" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 }
 const names = {me:'我',other:'对方'};
+// Pick a nickname once per conversation, outside the preview and export renderers.
+const Nicknames=(()=>{
+  const surnames=Array.from('王李张刘陈杨黄赵吴周徐孙马胡郭何林罗高郑谢宋唐许韩冯邓曹彭曾肖田董袁潘于余叶杜苏魏蒋沈夏顾陆江程严梁');
+  const given='欣怡 一鸣 晓雨 宇航 子涵 明远 嘉宁 思琪 海洋 可心 雨桐 佳乐 文静 家豪 俊杰 小满 嘉文 浩然 晓彤 宁 安 楠 磊 扬 诚 薇 宇 倩 晨 航 婷 悦 阳 琪'.split(' ');
+  const short=Array.from('安洋明北乐月晨白宁岚宇哲杰晴星敏嘉舟然南禾森七旭橙一圆凡言夏鹿米苏糖萌可麦朵雨涵悦意阳海果桃文琳雪凯帆东满欣松西云芒');
+  const handles='慢半拍 奶油吐司 南风 晚安小熊 听雨 一颗柚子 七喜 半夏 柠檬水 阿布 一只橘猫 海盐 小鱼干 云朵 乌龙茶 小鹿同学 十一 五月 橘子汽水 早起困难户 阿梨 走走停停 月半 月亮邮局 清风 暖暖 橙子 雨过天晴 栗子 一杯美式 青柠 山茶花 小太阳 薄荷糖 水蜜桃 苏打水 桃子 半糖 知秋 向日葵 松果 大白 一朵云 可乐加冰 北岛 茉莉 粥粥 柚子 茶茶 林间风 小岛 日落之前 小满不满 远山 纸飞机 好好吃饭 南城 晴天 海边散步 小木屋 夏至 麦芽糖 小米粒 白桃 花生酱 风铃 八月 桂花乌龙 云舒 南瓜 小熊饼干 拾光 糯米团 芒果冰 奶糖 木子 一只团子 星野 水杉 小雨点 小松鼠 草莓牛奶 海风 栀子 一口甜 小海盐 十七 初夏 半颗糖 阿九 雨后 胡萝卜 酸奶盖 小宇宙 小蜗牛 四月'.split(' ');
+  function shuffle(list){
+    for(let i=list.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [list[i],list[j]]=[list[j],list[i]];
+    }
+    return list;
+  }
+  function draw(count,exclude){
+    const casual=shuffle([...handles,...surnames.map(x=>'小'+x),
+      ...short.flatMap(x=>['小'+x,'阿'+x,x+x])]);
+    const real=shuffle(surnames.flatMap(x=>given.map(y=>x+y)));
+    const used=new Set(exclude?[exclude]:[]), result=[];
+    while(result.length<count){
+      const name=casual.length&&Math.random()<.66 ? casual.pop() : real.pop();
+      if(!used.has(name)){used.add(name);result.push(name)}
+    }
+    return result;
+  }
+  return {draw};
+})();
+function changeName(){
+  $('contact').value=Nicknames.draw(1,$('contact').value.trim())[0];
+  $('autoName').checked=true;
+}
 const opposite=s=>s==='me'?'other':'me';
 const initialTime='2023-03-15T12:29';
 const transfer=side=>({type:'transfer',side,text:''});
@@ -1500,7 +1550,7 @@ let zoom=100, ready=false, invalid=false, drawing;
 const undoStack=[], redoStack=[];
 let editKey='',lastEdit=0;
 const cloneMessages=()=>messages.map(m=>({...m}));
-function snapshot(){return {messages:cloneMessages(),timeKey,timeMode:$('timeMode').value,pools:{...pools},amount:$('amount').value,when:$('when').value,contact:$('contact').value,clock:$('clock').value,synced:$('syncClock').checked}}
+function snapshot(){return {messages:cloneMessages(),timeKey,timeMode:$('timeMode').value,pools:{...pools},amount:$('amount').value,when:$('when').value,contact:$('contact').value,autoName:$('autoName').checked,clock:$('clock').value,synced:$('syncClock').checked}}
 let lastState;
 function updateHistory(){
   $('undo').disabled=!undoStack.length;
@@ -1527,6 +1577,7 @@ function travel(from,to){
   const prev=from.pop();
   to.push(snapshot());
   timeKey=prev.timeKey;$('timeMode').value=prev.timeMode;messages=prev.messages;pools={...prev.pools};
+  $('autoName').checked=prev.autoName;
   $('amount').value=prev.amount;$('when').value=prev.when;$('contact').value=prev.contact;$('clock').value=prev.clock;$('syncClock').checked=prev.synced;syncTime();
   lastState=snapshot();editKey='';
   updateHistory();fillAvatars();drawRows();redraw();
@@ -1553,7 +1604,7 @@ function syncTime(){
 }
 function getOptions(){
   return {timeKey,timeMode:$('timeMode').value,scale:+$('scale').value,device:+$('device').value,custom:!!loadedFont,
-    contact:$('contact').value.trim()||'小林',island:$('island').checked,
+    contact:$('contact').value.trim()||'微信好友',island:$('island').checked,
     clock:$('syncClock').checked?'':$('clock').value};
 }
 function drawPage(next){
@@ -1587,7 +1638,9 @@ function deviceText(){
 }
 $('island').onchange=()=>redraw();
 $('device').onchange=()=>{deviceText();refresh()};
-$('contact').oninput=()=>{saveHistory('contact');redraw()};
+$('contact').oninput=()=>{$('autoName').checked=false;saveHistory('contact');redraw()};
+$('autoName').onchange=()=>{if($('autoName').checked)changeName();saveHistory();redraw()};
+$('newName').onclick=()=>{changeName();saveHistory();redraw()};
 $('clock').oninput=()=>{saveHistory('clock');redraw()};
 $('syncClock').onchange=()=>{syncTime();saveHistory();redraw();if(!$('syncClock').checked)$('clock').focus()};
 $('pagePrev').onclick=$('bigPrev').onclick=()=>drawPage(pageIndex-1);
@@ -1796,11 +1849,15 @@ $('addPay').onclick=()=>{
   const idx=messages.findIndex(m=>m.side==='other');
   messages.splice(idx<0?messages.length:idx,0,transfer('other'));messages.unshift(transfer('me'));commit();
 };
-$('randomBtn').onclick=()=>{messages=ChatData.random($('chatLength').value);timeKey=Paper.freshKey(timeKey);focusMessage=-1;pageIndex=0;commit();$('stageScroll').scrollTop=0};
+$('randomBtn').onclick=()=>{
+  if($('autoName').checked)changeName();
+  messages=ChatData.random($('chatLength').value);timeKey=Paper.freshKey(timeKey);
+  focusMessage=-1;pageIndex=0;commit();$('stageScroll').scrollTop=0;
+};
 $('switchAvatars').onclick=()=>{pools={me:pools.other,other:pools.me};fillAvatars();saveHistory();redraw()};
 $('restore').onclick=()=>{
   pools={me:[presets[0]],other:[presets[1]]};$('when').value=initialTime;$('amount').value='850.00';
-  $('contact').value='小林';$('syncClock').checked=true;syncTime();pageIndex=0;
+  changeName();$('syncClock').checked=true;syncTime();pageIndex=0;
   timeKey=Paper.freshKey(timeKey);$('timeMode').value='spread';$('chatLength').value='normal';messages=seed();zoom=100;fillAvatars();commit();toast('基础设置和对话已重置，可撤销');
 };
 document.querySelectorAll('dialog:not(#batchDlg)').forEach(dialog=>{
@@ -1980,7 +2037,7 @@ async function boot(){
   }
   pools={me:[presets[0]],other:[presets[1]]};fillAvatars();
   $('when').value=initialTime;$('amount').value='850.00';
-  syncTime();ready=true;lastState=snapshot();drawRows();refresh();
+  changeName();syncTime();ready=true;lastState=snapshot();drawRows();refresh();
   document.fonts.ready.then(()=>{allInputs();redraw()});
 }
 boot().catch(e=>{console.error(e);setError($('previewErr'),'无法初始化，请使用新版 Edge、Chrome 或 Safari 打开本地 HTML 文件。')});
@@ -1996,6 +2053,18 @@ boot().catch(e=>{console.error(e);setError($('previewErr'),'无法初始化，�
   const data = window.ChatData;
   let table = false, busy = false, stopped = false, validPage = false, canRoll = false;
   let rows = [], index = 0, cache = [], prior, readId = 0;
+  let contacts = [];
+  function shuffleContacts(){
+    // Prepare all 200 slots so changing the number of groups preserves existing names.
+    const next=Nicknames.draw(200,$('contact').value.trim());
+    for(let i=0;i<next.length;i++){
+      if(next[i]===contacts[i]){
+        const j=(i+1)%next.length;
+        [next[i],next[j]]=[next[j],next[i]];
+      }
+    }
+    contacts=next;
+  }
   let screens = [], layouts = new Map();
   const heading = dlg.querySelector('.sample h3');
   const maxBytes = 768 * 1024 * 1024;
@@ -2056,7 +2125,8 @@ boot().catch(e=>{console.error(e);setError($('previewErr'),'无法初始化，�
       if (Array.from(text).length > 300) throw Error('第 ' + (i+1) + ' 组替换后的消息超过 300 字');
       return {...m, text};
     });
-    return {...record, timeKey:seed(i).timeKey, messages:filled};
+    const contact=$('batchNames').checked?contacts[i]:undefined;
+    return {...record, contact, timeKey:seed(i).timeKey, messages:filled};
   }
   // Rows stay intact for CSV, avatar rotation and template numbering. Only preview
   // and PNG export traverse the flattened list of phone screens.
@@ -2129,10 +2199,12 @@ boot().catch(e=>{console.error(e);setError($('previewErr'),'无法初始化，�
     $('batchHint').hidden = !(avatars || tokens);
     $('batchLength').disabled=$('contentKind').value!=='random';
     $('mixBatchTimes').disabled=$('batchTiming').value==='top';
+    if($('batchNames').checked&&!contacts.length)shuffleContacts();
     canRoll = false;
     try {
       const input = table ? (csv.value.trim() ? data.parse(csv.value) : []) : quickRows();
       rows = input.map(withChat);
+      if($('batchNames').checked)canRoll=true;
       paginate();
       show(page);
     } catch (e) {
@@ -2166,7 +2238,9 @@ boot().catch(e=>{console.error(e);setError($('previewErr'),'无法初始化，�
       cache.forEach(it=>{if(it){delete it.chat;delete it.chatKey}});
     }
     if(prior?.timing!==$('timeMode').value)$('batchTiming').value=$('timeMode').value;
-    prior = {time:current.time, amount:current.amount,length:$('chatLength').value,timing:$('timeMode').value};
+    const autoName=$('autoName').checked, contact=$('contact').value;
+    if(prior?.autoName!==autoName||prior?.contact!==contact)$('batchNames').checked=autoName;
+    prior = {time:current.time, amount:current.amount,length:$('chatLength').value,timing:$('timeMode').value,autoName,contact};
     dlg.showModal();
     dlg.scrollTop = 0;
     refresh();
@@ -2187,7 +2261,7 @@ boot().catch(e=>{console.error(e);setError($('previewErr'),'无法初始化，�
     cache.forEach(it=>{if(it)it.timeKey=Paper.freshKey(it.timeKey)});
     refresh();
   };
-  $('reroll').onclick = () => { cache = []; refresh(); };
+  $('reroll').onclick = () => { cache = []; if($('batchNames').checked)shuffleContacts(); refresh(); };
   function saveCSV(text, name) {
     downloadFile(new Blob(['\uFEFF', text], {type:'text/csv;charset=utf-8'}), name + '.csv');
   }
